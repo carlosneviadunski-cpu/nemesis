@@ -1,97 +1,116 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#05070b">
-<meta name="mobile-web-app-capable" content="yes">
-<title>ARENA AI — Diep Solo · PC & Celular</title>
-<link rel="stylesheet" href="jogo.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>GeoHunter - Diep x Monster Hunter</title>
+  <link rel="stylesheet" href="jogo.css">
 </head>
 <body>
-<canvas id="gameCanvas"></canvas>
+  <!-- Canvas Principal do Jogo -->
+  <canvas id="gameCanvas"></canvas>
 
-<div id="uiLayer" class="ui-layer"></div>
-
-<div id="startScreen" class="screen active">
-  <div class="card">
-    <div class="header">
-      <div class="logo"><div class="tank-core"></div><div class="tank-barrel"></div></div>
-      <div class="title"><div class="tag">Diep Solo · Forja Procedural</div><h1>ARENA AI</h1><div class="best" id="bestStart">Melhor onda: —</div></div>
+  <!-- HUD Superior: Alvo e Status do Chefe -->
+  <div id="bossHud" class="hud-panel hidden">
+    <div class="boss-info">
+      <span id="bossName">PYROGON</span>
+      <span id="bossStatusText">[EM COMBATE]</span>
     </div>
-    <p class="desc">Sobreviva a ondas infinitas de monstros geométricos com <span class="badge">IA comportamental</span> (atacar, recuar e esquivar). Colete materiais e funda-os em <span class="badge">3 a 5 itens</span> para criar armas únicas — os canos do tanque mudam com cada criação.</p>
-    <div class="chips" id="enemyChips"></div>
-    <div class="platform-picker">
-      <div class="platform-btn active" id="platPc"><span class="ico">🖥️</span><div><div class="name">PC</div><div class="sub">Teclado + mouse</div></div></div>
-      <div class="platform-btn" id="platTouch"><span class="ico">📱</span><div><div class="name">Celular / Tablet</div><div class="sub">Joysticks de toque</div></div></div>
+    <div class="boss-bar-container">
+      <div id="bossHpFill" class="boss-bar-fill"></div>
     </div>
-    <div class="controls-panel" id="controlsPc">
-      <div class="cp-title">Controles (PC)</div>
-      <div class="cp-grid"><div>Mover</div><kbd>W A S D</kbd></div>
-      <div class="cp-grid"><div>Mirar</div><kbd>Mouse</kbd></div>
-      <div class="cp-grid"><div>Atirar</div><kbd>Clique</kbd></div>
-      <div class="cp-grid"><div>Impulso</div><kbd>Espaço / Shift</kbd></div>
-      <div class="cp-grid"><div>Trocar arma</div><kbd>R / 1-9</kbd></div>
-      <div class="cp-grid"><div>Mira automática</div><kbd>Q</kbd></div>
-      <div class="cp-grid"><div>Tiro automático</div><kbd>E</kbd></div>
-      <div class="cp-grid"><div>Estados da IA</div><kbd>H</kbd></div>
-      <div class="cp-grid"><div>Números de dano</div><kbd>D</kbd></div>
-      <div class="cp-grid"><div>Bestiário</div><kbd>B</kbd></div>
-      <div class="cp-grid"><div>Fundição</div><kbd>F</kbd></div>
-      <div class="cp-grid"><div>Pausa</div><kbd>Esc</kbd></div>
-    </div>
-    <div class="controls-panel" id="controlsTouch" style="display:none">
-      <div class="cp-title">Controles (Toque)</div>
-      <div class="cp-grid"><div>Mover</div><kbd>Joystick esquerda</kbd></div>
-      <div class="cp-grid"><div>Mira / Atirar</div><kbd>Joystick direita</kbd></div>
-      <div class="cp-grid"><div>Impulso</div><kbd>Botão ciano</kbd></div>
-      <div class="cp-grid"><div>Mira auto</div><kbd>Alternar</kbd></div>
-      <div class="cp-grid"><div>Tiro auto</div><kbd>Ligado por padrão</kbd></div>
-    </div>
-    <div class="toggles">
-      <label class="toggle">Mira automática<span id="tAutoAim">ON</span></label>
-      <label class="toggle">Tiro automático<span id="tAutoFire">ON</span></label>
-      <label class="toggle">Estados da IA<span id="tShowAi">OFF</span></label>
-      <label class="toggle">Som<span id="tSound">ON</span></label>
-      <label class="toggle">Números de dano<span id="tShowDmg">ON</span></label>
-    </div>
-    <div class="start-actions">
-      <button class="btn-big" id="btnStart">▶ Entrar na arena</button>
-      <button class="btn-outline" id="btnFullscreen">⛶ Tela cheia</button>
-    </div>
-    <div class="footer">Arena 100×100 blocos · pilares bloqueiam tiros e visão · câmera centrada no jogador</div>
+    <div id="bossPartsContainer" class="boss-parts-list"></div>
   </div>
-</div>
 
-<div id="pauseScreen" class="screen">
-  <div class="card" style="max-width:520px">
-    <div class="header" style="justify-content:center"><div class="title"><h1 style="font-size:28px">Pausado</h1></div></div>
-    <div class="pause-inner">
-      <div class="platform-picker" id="platPause"></div>
-      <div class="toggles" id="pauseToggles"></div>
-      <div class="controls-panel" id="pauseControls"></div>
-      <div class="actions">
-        <button class="btn-big" id="btnResume">Continuar <kbd style="margin-left:6px">Esc</kbd></button>
-        <button class="btn-outline" id="btnRestartPause">Reiniciar</button>
+  <!-- Botoes de Acesso Rapido Top-Left -->
+  <div id="topLeftMenu">
+    <button id="btnForge" class="diep-btn">FORJA [C]</button>
+    <button id="btnQuests" class="diep-btn">MISSÕES [M]</button>
+  </div>
+
+  <!-- Notificacao de Acampamento Base -->
+  <div id="campNotice" class="camp-banner hidden">
+    🏕️ ACAMPAMENTO BASE (ÁREA SEGURA) - VIDA, ENERGIA E POÇÕES RESTAURADAS
+  </div>
+
+  <!-- HUD Inferior Esquerdo: Afiacao, Pocoes e Municao -->
+  <div id="bottomLeftHud" class="hud-panel">
+    <!-- Barra de Afiação -->
+    <div class="sharpness-container">
+      <span class="hud-label">AFIAÇÃO [R]:</span>
+      <div class="sharpness-bar-bg">
+        <div id="sharpnessFill" class="sharpness-bar-fill"></div>
+      </div>
+      <span id="sharpnessText" class="sharpness-status">Verde (1.2x)</span>
+    </div>
+
+    <!-- Controles de Consumiveis e Municao -->
+    <div class="hud-row">
+      <div class="item-slot">
+        <span class="slot-key">[E]</span>
+        <div class="slot-icon potion-icon"></div>
+        <span id="potionCount" class="slot-text">5 / 5</span>
+      </div>
+      <div id="ammoBox" class="item-slot hidden">
+        <span class="slot-key">[Q]</span>
+        <div class="slot-icon ammo-icon"></div>
+        <span id="ammoType" class="slot-text">Normal</span>
+      </div>
+      <div class="item-slot">
+        <span class="slot-label">ARMA:</span>
+        <span id="activeWeaponName" class="slot-text bold">Espadão</span>
       </div>
     </div>
   </div>
-</div>
 
-<div id="gameOverScreen" class="screen">
-  <div class="card">
-    <div class="header" style="justify-content:center"><div class="title"><div class="tag" style="color:#f472b6">Tanque destruído</div><h1 style="font-size:32px">Fim de jogo</h1></div></div>
-    <div id="goStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px"></div>
-    <div style="margin-bottom:10px;text-align:center;color:#cbd5e0;font-size:13px">Última arma: <span id="goWeapon" style="color:#fff;font-weight:700">—</span></div>
-    <div id="goUpgrades" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:16px"></div>
-    <div class="start-actions">
-      <button class="btn-big" id="btnRestart">↻ Jogar novamente</button>
-      <button class="btn-outline" id="btnMenu">Menu</button>
+  <!-- HUD Inferior Direito: Minimapa e Legenda -->
+  <div id="bottomRightHud" class="hud-panel">
+    <canvas id="minimapCanvas" width="160" height="160"></canvas>
+    <div class="minimap-legend">
+      <span><b style="color: #00B2E1;">●</b> Você</span>
+      <span><b style="color: #E03E3E;">●</b> Chefe</span>
+      <span><b style="color: #555555;">■</b> Base</span>
     </div>
   </div>
-</div>
 
-<div id="panels" class="panels"></div>
-<script src="script.js"></script>
+  <!-- Modal / Overlay de Forja (Crafting) -->
+  <div id="forgeModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>FORJA GEOMÉTRICA</h2>
+        <button id="btnCloseForge" class="close-btn">&times;</button>
+      </div>
+      <div class="forge-inventory">
+        <h3>Seus Materiais:</h3>
+        <div id="materialsList" class="materials-tags"></div>
+      </div>
+      <div class="forge-content">
+        <div class="forge-column">
+          <h3>Classes e Armas</h3>
+          <div id="weaponForgeList" class="forge-cards"></div>
+        </div>
+        <div class="forge-column">
+          <h3>Melhorias de Armadura</h3>
+          <div id="armorForgeList" class="forge-cards"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal / Seletor de Missoes (Chefe Alvo) -->
+  <div id="questModal" class="modal-overlay hidden">
+    <div class="modal-box quest-box">
+      <div class="modal-header">
+        <h2>QUADRO DE MISSÕES</h2>
+        <button id="btnCloseQuests" class="close-btn">&times;</button>
+      </div>
+      <div id="questList" class="quest-cards"></div>
+    </div>
+  </div>
+
+  <!-- Notificacoes Toast Centrais -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="jogo.js"></script>
 </body>
 </html>
